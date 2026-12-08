@@ -16,6 +16,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const cancelSection = document.getElementById('manageCancelSection');
     const cancelScheduled = document.getElementById('manageCancelScheduled');
     const noSubscription = document.getElementById('manageNoSubscription');
+    const payLink = document.getElementById('managePayLink');
     const authMessage = document.getElementById('manageAuthMessage');
     const message = document.getElementById('manageMessage');
     const billingList = document.getElementById('manageBillingList');
@@ -172,6 +173,11 @@ document.addEventListener('DOMContentLoaded', () => {
             formatDate(subscription?.currentPeriodEnd);
 
         renderHistory(context?.recentEvents);
+
+        if (payLink) {
+            payLink.hidden = context?.checkoutReady !== true || context?.calculatedTier?.customQuote === true;
+            payLink.textContent = subscription ? 'Pay for another month with Fygaro' : 'Start a subscription with Fygaro';
+        }
 
         if (!subscription) {
             billingList.innerHTML = '';

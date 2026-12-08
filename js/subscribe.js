@@ -17,6 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const authMessage = document.getElementById('subscribeAuthMessage');
     const payMessage = document.getElementById('subscribeMessage');
     const payButton = document.getElementById('subscribePayButton');
+    const payButtonLabel = 'Continue to Fygaro';
     const existingNotice = document.getElementById('subscribeExistingNotice');
     let context = null;
 
@@ -119,7 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const showWorkspace = async () => {
-        setButtonBusy(payButton, true, 'Loading…', 'Continue to secure payment');
+        setButtonBusy(payButton, true, 'Loading…', payButtonLabel);
         try {
             const data = await callFunction({ action: 'context' });
             context = data.context;
@@ -135,7 +136,7 @@ document.addEventListener('DOMContentLoaded', () => {
             workspace.hidden = true;
             setMessage(authMessage, error.message, 'error');
         } finally {
-            setButtonBusy(payButton, false, 'Loading…', 'Continue to secure payment');
+            setButtonBusy(payButton, false, 'Loading…', payButtonLabel);
             if (payButton) payButton.disabled = context?.checkoutReady !== true || context?.calculatedTier?.customQuote === true;
         }
     };
@@ -187,7 +188,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         setMessage(payMessage, '');
-        setButtonBusy(payButton, true, 'Preparing secure payment…', 'Continue to secure payment');
+        setButtonBusy(payButton, true, 'Preparing secure payment…', payButtonLabel);
         try {
             const data = await callFunction({
                 action: 'checkout',
@@ -202,7 +203,7 @@ document.addEventListener('DOMContentLoaded', () => {
             window.location.assign(data.checkoutUrl);
         } catch (error) {
             setMessage(payMessage, error.message, 'error');
-            setButtonBusy(payButton, false, 'Preparing secure payment…', 'Continue to secure payment');
+            setButtonBusy(payButton, false, 'Preparing secure payment…', payButtonLabel);
         }
     });
 
