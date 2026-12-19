@@ -280,6 +280,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <i class="fas fa-shield-halved"></i>
             <span>${escapeHtml(state.session.email)} · ${escapeHtml(state.session.developer_role)}</span>
         `;
+        document.querySelector('[data-view="notices"]').hidden = state.session.developer_role !== 'super_developer';
         const financeNav = document.getElementById('developerFinanceNav');
         if (financeNav) financeNav.hidden = !canManageFinancials();
         const experienceNav = document.querySelector('[data-view="experience"]');
@@ -1463,6 +1464,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (state.activeView === 'developers') await loadDeveloperAccounts();
             if (state.activeView === 'audit') await loadAudit();
             if (state.activeView === 'backgrounds') await window.GraceDeveloperTools.loadBackgrounds(client, state.session);
+            if (state.activeView === 'notices') await window.loadAccountNotices(client, state.session);
             if (state.activeView === 'operations') await window.GraceDeveloperTools.loadOperations(client, state.session);
             if (state.activeView === 'experience') await window.GraceExperienceTools.loadRatings(client, state.session);
             if (state.activeView === 'preparation') await window.GraceExperienceTools.loadPreparation(client, state.session);

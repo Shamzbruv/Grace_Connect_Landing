@@ -29,6 +29,7 @@
             <button class="developer-nav-btn" data-view="backgrounds"><i class="fas fa-images"></i><span>Sharing Images</span></button>
             <button class="developer-nav-btn" data-view="experience" hidden><i class="fas fa-star"></i><span>App Feedback</span></button>
             <button class="developer-nav-btn" data-view="preparation" hidden><i class="fas fa-calendar-check"></i><span>Monthly Content</span></button>
+            <button class="developer-nav-btn" data-view="notices" hidden><i class="fas fa-bell"></i><span>Updates &amp; policies</span></button>
             <button class="developer-nav-btn" data-view="operations"><i class="fas fa-sliders"></i><span>Operations</span></button>
             <button class="developer-nav-btn" id="developerFinanceNav" data-view="finance" hidden><i class="fas fa-chart-pie"></i><span>Financial</span></button>
             <button class="developer-nav-btn" data-view="users"><i class="fas fa-users"></i><span>Users</span></button>
@@ -337,6 +338,28 @@
 
         <section class="developer-view" id="view-experience"><div class="developer-section-heading"><div><h2>App feedback and review invitations</h2><p>Member responses, active usage and store-link visits.</p></div><button class="btn btn-secondary" data-refresh="experience">Refresh</button></div><div id="experienceTools"></div></section>
         <section class="developer-view" id="view-preparation"><div class="developer-section-heading"><div><h2>Monthly content preparation</h2><p>Prepare daily quizzes and reading content once, then release them on schedule.</p></div><button class="btn btn-secondary" data-refresh="preparation">Refresh</button></div><div id="preparationTools"></div></section>
+        <section class="developer-view" id="view-notices">
+            <div class="developer-section-heading"><div><h2>Updates &amp; policies</h2><p id="noticeReach"></p></div><button class="btn btn-secondary" data-refresh="notices">Refresh</button></div>
+            <div class="developer-panel">
+                <form id="noticeForm" style="display:grid;gap:1rem;max-width:44rem">
+                    <label for="noticeTopic">What changed?</label><select required id="noticeTopic"></select>
+                    <div id="androidDetails">
+                        <p>Only announce a fully rolled out Google Play release. Registered Android devices with an older reported build will receive the reminder.</p>
+                        <label>Release version <input id="releaseName" maxlength="48" pattern="[A-Za-z0-9][A-Za-z0-9._\-]{0,47}" placeholder="2.0.3"></label>
+                        <label>Build number <input id="releaseBuild" type="number" min="1" max="2147483647" placeholder="45"></label>
+                    </div>
+                    <div id="policyDetails" hidden><p>All current accounts will get an inbox notice. Registered devices also get a push. Acknowledgement records that the user reports reading this version. It does not change consent.</p>
+                        <a id="noticePreview" target="_blank" rel="noopener">Review published document</a>
+                    </div>
+                    <label for="noticeBody">What should people know?</label>
+                    <textarea id="noticeBody" rows="3" required minlength="5" maxlength="200" placeholder="Summarize the change in plain language."></textarea>
+                    <button class="btn btn-primary" type="submit">Review and send</button>
+                </form>
+                <p role="status" id="noticeStatus"></p>
+            </div>
+            <h3>Delivery and acknowledgements</h3>
+            <div class="developer-table-shell" id="noticeHistory"></div>
+        </section>
         <section class="developer-view" id="view-operations">
             <div class="developer-section-heading"><div><h2>Platform operations</h2><p>Payment readiness, delivery health, media cleanup and the one-time launch reset.</p></div><button class="btn btn-secondary" data-refresh="operations">Refresh</button></div>
             <div id="operationsTools"></div>
@@ -375,6 +398,7 @@
     <script src="../js/developer-review-protection.js?v=20261008-1"></script>
     <script src="../js/developer-tools.js?v=20261008-1"></script>
     <script src="../js/developer-engagement.js?v=20261002-1"></script>
-    <script src="../js/developer-portal.js?v=20261002-1"></script>
+    <script src="../js/account-notices.js?v=1"></script>
+    <script src="../js/developer-portal.js?v=20261219-1"></script>
 </body>
 </html>
