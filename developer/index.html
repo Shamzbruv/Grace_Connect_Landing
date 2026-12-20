@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="../css/style.css?v=20261003-engagement">
     <link rel="stylesheet" href="../css/brand.css?v=20261001">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="../css/publishing-studio.css?v=1">
 </head>
 <body class="developer-portal-page">
     <aside class="developer-sidebar">
@@ -29,6 +30,7 @@
             <button class="developer-nav-btn" data-view="backgrounds"><i class="fas fa-images"></i><span>Sharing Images</span></button>
             <button class="developer-nav-btn" data-view="experience" hidden><i class="fas fa-star"></i><span>App Feedback</span></button>
             <button class="developer-nav-btn" data-view="preparation" hidden><i class="fas fa-calendar-check"></i><span>Monthly Content</span></button>
+            <button class="developer-nav-btn" data-view="studio" hidden><i class="fas fa-video"></i><span>Publishing studio</span></button>
             <button class="developer-nav-btn" data-view="notices" hidden><i class="fas fa-bell"></i><span>Updates &amp; policies</span></button>
             <button class="developer-nav-btn" data-view="operations"><i class="fas fa-sliders"></i><span>Operations</span></button>
             <button class="developer-nav-btn" id="developerFinanceNav" data-view="finance" hidden><i class="fas fa-chart-pie"></i><span>Financial</span></button>
@@ -338,6 +340,35 @@
 
         <section class="developer-view" id="view-experience"><div class="developer-section-heading"><div><h2>App feedback and review invitations</h2><p>Member responses, active usage and store-link visits.</p></div><button class="btn btn-secondary" data-refresh="experience">Refresh</button></div><div id="experienceTools"></div></section>
         <section class="developer-view" id="view-preparation"><div class="developer-section-heading"><div><h2>Monthly content preparation</h2><p>Prepare daily quizzes and reading content once, then release them on schedule.</p></div><button class="btn btn-secondary" data-refresh="preparation">Refresh</button></div><div id="preparationTools"></div></section>
+        <section class="developer-view" id="view-studio">
+            <div class="developer-section-heading"><div><h2>Publishing studio</h2><p>Share an official video from Grace Connect.</p></div><button class="btn btn-secondary" data-refresh="studio">Refresh</button></div>
+            <form id="gcStudio" class="developer-panel">
+              <fieldset id="gcFields" disabled>
+                <div class="gcPreview">
+                  <div><img alt="" src="../assets/brand-mark.png" width="36" height="36"><strong>Grace Connect</strong></div>
+                  <video id="gcVideo" playsinline controls preload="metadata" aria-label="Video preview"></video>
+                  <p id="gcDetails">Select an MP4 to preview your post.</p>
+                  <p id="gcCopy"></p>
+                </div>
+                <div class="gcInputs">
+                  <label>Video · MP4, 0.5–60 seconds, up to 25 MB<input id="gcFile" type="file" required accept="video/mp4,.mp4"></label>
+                  <label>Destination<select id="gcTarget">
+                    <option value="both">Reels and Feed</option><option value="reels">Reels only</option><option value="feed">Feed only</option>
+                  </select></label>
+                  <label>Caption<textarea required id="gcCaption" maxlength="2200" rows="4" placeholder="What would you like to share?"></textarea></label>
+                  <label id="gcCategoryLabel">Reel category<select id="gcCategory">
+                    <option value="encouragement">Encouragement</option><option value="testimony">Testimony</option><option value="worship">Worship</option><option value="word">Word</option><option value="bible_study">Bible study</option><option value="youth">Youth</option><option value="church_moment">Church moment</option><option value="ministry">Ministry</option><option value="relationships">Relationships</option><option value="motivation">Motivation</option><option value="other">Other</option>
+                  </select></label>
+                  <label id="gcCommentsLabel"><input type="checkbox" checked id="gcComments"> Allow comments on the reel</label>
+                  <div class="gcCover"><canvas width="60" height="80" id="gcPoster"></canvas><div><button type="button" id="gcFrame" class="btn btn-secondary">Use current frame</button><p>Pause the preview on your preferred cover.</p></div></div>
+                  <p id="gcVisibility"></p>
+                  <button class="btn btn-primary" id="gcPublish" type="submit" disabled>Review and publish</button>
+                </div>
+              </fieldset>
+              <p role="status" aria-live="polite" id="gcStatus"></p>
+            </form>
+            <div class="developer-panel"><h3>Recent publications</h3><p>Archiving removes the publication from both app lists. It does not erase the original media.</p><div id="gcHistory"></div></div>
+        </section>
         <section class="developer-view" id="view-notices">
             <div class="developer-section-heading"><div><h2>Updates &amp; policies</h2><p id="noticeReach"></p></div><button class="btn btn-secondary" data-refresh="notices">Refresh</button></div>
             <div class="developer-panel">
@@ -399,6 +430,7 @@
     <script src="../js/developer-tools.js?v=20261008-1"></script>
     <script src="../js/developer-engagement.js?v=20261002-1"></script>
     <script src="../js/account-notices.js?v=1"></script>
-    <script src="../js/developer-portal.js?v=20261219-1"></script>
+    <script src="../js/publishing-studio.js?v=1"></script>
+    <script src="../js/developer-portal.js?v=20261220-1"></script>
 </body>
 </html>
