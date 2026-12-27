@@ -282,6 +282,7 @@ document.addEventListener('DOMContentLoaded', () => {
         `;
         document.querySelector('[data-view="studio"]').hidden = state.session.developer_role !== 'super_developer';
         document.querySelector('[data-view="notices"]').hidden = state.session.developer_role !== 'super_developer';
+        window.GraceRoomDesk?.mount(client);
         const financeNav = document.getElementById('developerFinanceNav');
         if (financeNav) financeNav.hidden = !canManageFinancials();
         const experienceNav = document.querySelector('[data-view="experience"]');
@@ -1463,6 +1464,7 @@ document.addEventListener('DOMContentLoaded', () => {
             if (state.activeView === 'finance') await loadFinance();
             if (state.activeView === 'users') await loadUsers();
             if (state.activeView === 'developers') await loadDeveloperAccounts();
+            if (state.activeView === 'rooms') await window.GraceRoomDesk.load(client);
             if (state.activeView === 'audit') await loadAudit();
             if (state.activeView === 'backgrounds') await window.GraceDeveloperTools.loadBackgrounds(client, state.session);
             if (state.activeView === 'studio') await window.loadPublishingStudio(client, state.session);
@@ -1485,6 +1487,7 @@ document.addEventListener('DOMContentLoaded', () => {
             showMessage('developerPortalMessage', 'Your developer role does not have access to financial operations.', 'error');
             return;
         }
+        if (view !== 'rooms') window.GraceRoomDesk?.clear();
         state.activeView = view;
         document.querySelectorAll('.developer-nav-btn').forEach((button) => {
             button.classList.toggle('active', button.dataset.view === view);

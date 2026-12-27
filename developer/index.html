@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="../css/brand.css?v=20261001">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link rel="stylesheet" href="../css/publishing-studio.css?v=1">
+    <link rel="stylesheet" href="../css/developer-rooms.css?v=46">
 </head>
 <body class="developer-portal-page">
     <aside class="developer-sidebar">
@@ -36,6 +37,7 @@
             <button class="developer-nav-btn" id="developerFinanceNav" data-view="finance" hidden><i class="fas fa-chart-pie"></i><span>Financial</span></button>
             <button class="developer-nav-btn" data-view="users"><i class="fas fa-users"></i><span>Users</span></button>
             <button class="developer-nav-btn" data-view="developers"><i class="fas fa-user-shield"></i><span>Developers</span></button>
+            <button class="developer-nav-btn" data-view="rooms" hidden><i class="fas fa-shield-halved"></i><span>Grace Rooms</span></button>
             <button class="developer-nav-btn" data-view="audit"><i class="fas fa-clipboard-list"></i><span>Audit</span></button>
         </nav>
         <button class="developer-sign-out" id="developerSignOutBtn"><i class="fas fa-right-from-bracket"></i><span>Sign Out</span></button>
@@ -396,6 +398,11 @@
             <div id="operationsTools"></div>
         </section>
 
+        <section class="developer-view" id="view-rooms" aria-labelledby="rooms-title">
+            <h2 id="rooms-title">Grace Rooms</h2>
+            <p>Check reports first. Keep personal information, contact requests and abuse out of discussions. A different moderator must review your messages.</p>
+            <div id="room-desk" aria-live="polite"></div>
+        </section>
         <section class="developer-view" id="view-audit">
             <div class="developer-section-heading">
                 <div>
@@ -431,6 +438,7 @@
     <script src="../js/developer-engagement.js?v=20261002-1"></script>
     <script src="../js/account-notices.js?v=1"></script>
     <script src="../js/publishing-studio.js?v=1"></script>
-    <script src="../js/developer-portal.js?v=20261220-1"></script>
+    <script src="../js/developer-rooms.js?v=46"></script>
+    <script src="../js/developer-portal.js?v=20261227-1"></script>
 </body>
 </html>

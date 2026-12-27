@@ -1,0 +1,12 @@
+.developer-nav-btn[data-view="rooms"][hidden] { display:none!important }
+#room-desk { margin-block:1.25rem; color:#133635; line-height:1.5; overflow-wrap:anywhere }
+#room-desk article { background:#fff; padding:1.15rem; border:1px solid #cfdfdc; border-radius:16px; margin-block:.85rem }
+#room-desk nav, #room-desk form { display:flex; flex-wrap:wrap; gap:.45rem; margin-block:.9rem }
+#room-desk button, #room-desk input { font:inherit; background:white; color:#12544e; border:1px solid #91bab6; border-radius:10px; padding:.55rem .8rem; min-height:44px; max-width:100% }
+#room-desk button { cursor:pointer; font-weight:600; margin:.15rem }
+#room-desk button.danger { color:#932934; border-color:#dcacad }
+#room-desk button:is([aria-pressed=true],:hover) { color:white; background:#10554f }
+#room-desk button.danger:hover { background:#932934 }
+#room-desk :focus-visible { outline:3px solid #b76d00; outline-offset:2px }
+#room-desk blockquote { white-space:pre-wrap; margin:1rem 0; padding-inline-start:.8rem; border-inline-start:3px solid #c2a254; unicode-bidi:plaintext }
+#room-desk small { display:block; color:#506864; margin-bottom:.5rem }
