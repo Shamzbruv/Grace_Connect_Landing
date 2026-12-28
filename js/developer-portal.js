@@ -1,5 +1,47 @@
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
+    const login = document.getElementById('developerLoginForm');
+    login?.addEventListener('submit', event => event.preventDefault());
+    const loadScript = (src) => new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+            script.remove();
+            reject(new Error('Load timeout'));
+        }, 8000);
+        script.onload = () => { clearTimeout(timer); resolve(); };
+        script.onerror = () => { clearTimeout(timer); reject(new Error('Load failed')); };
+        script.src = src;
+        document.head.appendChild(script);
+    });
+    function connectionError() {
+        const el = document.getElementById(login ? 'developerLoginMessage' : 'developerPortalMessage');
+        if (!el) return;
+        const link = document.createElement('a');
+        link.href = location.pathname;
+        link.textContent = 'Try again';
+        el.replaceChildren('Secure sign-in could not connect. Check your network or browser settings. ', link);
+        el.className = 'message error';
+        el.style.display = 'block';
+    }
+    if (!window.gcSupabase) {
+        for (const src of ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2',
+                           'https://unpkg.com/@supabase/supabase-js@2']) {
+            if (window.supabase?.createClient) break;
+            try { await loadScript(src); } catch (_) { /* Try next source. */ }
+        }
+        if (!window.supabase?.createClient) return connectionError();
+        try { await loadScript('../js/supabase-config.js?v=20261227-login2'); }
+        catch (_) { return connectionError(); }
+    }
     const client = window.gcSupabase;
+    if (!client?.auth) return connectionError();
+    const bounded = async (task) => {
+        let timer;
+        try {
+            return await Promise.race([task, new Promise((_, reject) => {
+                timer = setTimeout(() => reject(new Error('Connection timed out. Reload and try again.')), 18000);
+            })]);
+        } finally { clearTimeout(timer); }
+    };
     const isLoginPage = Boolean(document.getElementById('developerLoginForm'));
     const isPortalPage = Boolean(document.querySelector('.developer-portal-page'));
     const state = {
@@ -219,6 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
             throw new Error('Please sign in to continue.');
         }
         state.session = await rpc('developer_get_session');
+        if (!state.session?.developer_role) throw new Error('Developer access denied.');
         return state.session;
     };
 
@@ -226,37 +269,45 @@ document.addEventListener('DOMContentLoaded', () => {
         const form = document.getElementById('developerLoginForm');
         const button = document.getElementById('developerLoginBtn');
 
-        client.auth.getSession().then(async ({ data }) => {
-            if (!data?.session) return;
-            try {
-                await verifyDeveloperSession();
-                window.location.href = 'index.html';
-            } catch (_) {
-                await client.auth.signOut();
-            }
-        });
-
+        const enable = () => {
+            button.disabled = false;
+            button.textContent = 'Sign In';
+        };
         form.addEventListener('submit', async (event) => {
             event.preventDefault();
+            if (button.disabled) return;
             button.disabled = true;
-            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verifying...';
+            button.textContent = 'Verifying…';
             showMessage('developerLoginMessage', '');
-
+            let authenticated = false;
             try {
-                const email = document.getElementById('developerEmail').value.trim();
+                const email = document.getElementById('developerEmail').value.trim().toLowerCase();
                 const password = document.getElementById('developerPassword').value;
-                const { error } = await client.auth.signInWithPassword({ email, password });
+                const { error } = await bounded(client.auth.signInWithPassword({ email, password }));
                 if (error) throw error;
-
-                await verifyDeveloperSession();
-                window.location.href = 'index.html';
+                authenticated = true;
+                await bounded(verifyDeveloperSession());
+                location.replace('index.html');
             } catch (error) {
-                await client.auth.signOut();
-                showMessage('developerLoginMessage', error.message || 'Developer access denied.', 'error');
-                button.disabled = false;
-                button.textContent = 'Sign In';
+                if (authenticated) client.auth.signOut({ scope: 'local' }).catch(() => {});
+                showMessage('developerLoginMessage', error.message || 'Could not verify developer access.', 'error');
+                enable();
             }
         });
+        try {
+            const { data, error } = await bounded(client.auth.getSession());
+            if (error) throw error;
+            if (data?.session) {
+                await bounded(verifyDeveloperSession());
+                location.replace('index.html');
+                return;
+            }
+            showMessage('developerLoginMessage', new URLSearchParams(location.search).has('reason')
+                ? 'Your developer session could not be verified. Please sign in again.' : '');
+        } catch (error) {
+            showMessage('developerLoginMessage', error.message || 'Please sign in again.', 'error');
+        }
+        enable();
     }
 
     if (!isPortalPage) return;
@@ -280,8 +331,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <i class="fas fa-shield-halved"></i>
             <span>${escapeHtml(state.session.email)} · ${escapeHtml(state.session.developer_role)}</span>
         `;
-        document.querySelector('[data-view="studio"]').hidden = state.session.developer_role !== 'super_developer';
-        document.querySelector('[data-view="notices"]').hidden = state.session.developer_role !== 'super_developer';
+        document.querySelector('[data-view="studio"]')?.toggleAttribute('hidden', state.session.developer_role !== 'super_developer');
+        document.querySelector('[data-view="notices"]')?.toggleAttribute('hidden', state.session.developer_role !== 'super_developer');
         const financeNav = document.getElementById('developerFinanceNav');
         if (financeNav) financeNav.hidden = !canManageFinancials();
         const experienceNav = document.querySelector('[data-view="experience"]');
@@ -1851,14 +1902,16 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    (async () => {
-        try {
-            await verifyDeveloperSession();
-            renderSessionPill();
-            await loadOverview();
-        } catch (error) {
-            await client.auth.signOut();
-            window.location.href = `login.html?reason=${encodeURIComponent(error.message || 'access-denied')}`;
-        }
-    })();
+    try {
+        await bounded(verifyDeveloperSession());
+    } catch (error) {
+        location.replace('login.html?reason=session');
+        return;
+    }
+    try {
+        renderSessionPill();
+        await bounded(loadOverview());
+    } catch (error) {
+        showMessage('developerPortalMessage', 'Signed in. The overview could not load. Retry from the Overview tab.', 'error');
+    }
 });
